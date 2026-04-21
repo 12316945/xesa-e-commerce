@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="checkout-container" style="max-width: 1000px; margin: 2rem auto; padding: 0 1rem;">
+    <h2 style="font-size: 2.5rem; font-weight: 800; margin-bottom: 2rem; color: var(--accent-color);">Checkout</h2>
+
+    <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem;">
+
+        <!-- Delivery Information Form -->
+        <div
+            style="background: var(--card-bg); padding: 2.5rem; border-radius: 20px; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 5px 15px rgba(0,0,0,0.02);">
+            <h3 style="margin-bottom: 1.5rem; font-size: 1.3rem;">Shipping Details</h3>
+            <form method="POST">
+                <div style="margin-bottom: 1.2rem;">
+                    <label style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem;">Full
+                        Name</label>
+                    <input type="text" name="full_name" required value="{{ user.username }}" placeholder="Your Name"
+                        style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 10px; outline: none; box-sizing: border-box;">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.2rem;">
+                    <div>
+                        <label
+                            style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem;">Mobile
+                            Number</label>
+                        <input type="tel" name="mobile" required value="{{ user.mobile or '' }}" placeholder="+91"
+                            style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 10px; outline: none; box-sizing: border-box;">
+                    </div>
+                    <div>
+                        <label
+                            style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem;">Pincode</label>
+                        <input type="text" name="pincode" required placeholder="6-digit Pincode"
+                            style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 10px; outline: none; box-sizing: border-box;">
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 1.2rem;">
+                    <label style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem;">Detailed
+                        Delivery Address</label>
+                    <textarea name="address" required placeholder="House No, Building, Street, Area..."
+                        style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 10px; outline: none; box-sizing: border-box; height: 100px;">{{ user.address or '' }}</textarea>
+                </div>
+
+                <h3 style="margin: 2rem 0 1rem; font-size: 1.3rem;">Payment Method</h3>
+                <div
+                    style="padding: 1rem; border: 1px solid var(--accent-color); border-radius: 12px; background: rgba(0,0,0,0.02); display: flex; align-items: center; gap: 1rem; cursor: pointer; margin-bottom: 2rem;">
+                    <input type="radio" name="payment_method" value="Cash on Delivery" checked id="cod">
+                    <label for="cod" style="font-weight: 600; cursor: pointer;">Cash on Delivery (Pay when you get
+                        it)</label>
+                </div>
+
+                <!-- Error Display -->
+                {% if error %}
+                <div
+                    style="background: #fee2e2; color: #ef4444; padding: 1rem; border-radius: 10px; margin-bottom: 1.5rem; text-align: center; font-size: 0.9rem; border: 1px solid #fecaca;">
+                    {{ error }}
+                </div>
+                {% endif %}
+
+                <!-- CAPTCHA Section -->
+                <div
+                    style="margin-bottom: 2rem; background: #f8fafc; padding: 1.5rem; border-radius: 15px; border: 1px dashed #cbd5e1;">
+                    <label
+                        style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.8rem; color: #475569;">Security
+                        Check</label>
+                    <div style="display: flex; gap: 1.5rem; align-items: center;">
+                        <div
+                            style="border-radius: 10px; overflow: hidden; background: white; border: 1px solid #e2e8f0; padding: 8px; flex-shrink: 0;">
+                            {{ captcha.html() | safe }}
+                        </div>
+                        <div style="flex: 1;">
+                            <input type="text" name="captcha" required placeholder="Type the characters"
+                                style="width: 100%; padding: 0.9rem 1rem; border: 1px solid #cbd5e1; border-radius: 10px; outline: none; box-sizing: border-box; font-size: 1rem;">
+                            <p style="font-size: 0.75rem; color: #94a3b8; margin-top: 0.5rem;">Please complete this step
+                                to verify you are human.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="buy-btn"
+                    style="width: 100%; padding: 1.2rem; font-size: 1.2rem; border-radius: 15px; background: #2ed573; color: white; border: none; cursor: pointer; font-weight: 700;">Confirm
+                    & Place Order</button>
+            </form>
+        </div>
+
+        <!-- Order Summary -->
+        <div
+            style="background: #f8fafc; padding: 2rem; border-radius: 20px; border: 1px solid #e2e8f0; height: fit-content;">
+            <h3 style="margin-bottom: 1.5rem; font-size: 1.3rem;">Order Summary</h3>
+
+            <div style="max-height: 400px; overflow-y: auto; margin-bottom: 1.5rem;">
+                {% for item in items %}
+                <div
+                    style="display: flex; gap: 1rem; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem;">
+                    <img src="{{ item.image }}"
+                        style="width: 60px; height: 60px; border-radius: 10px; object-fit: cover;">
+                    <div style="flex: 1;">
+                        <h4 style="font-size: 1rem; margin-bottom: 0.2rem;">{{ item.name }}</h4>
+                        <p style="font-size: 0.85rem; color: #64748b;">Qty: {{ item.quantity }} × ₹{{ item.price }}</p>
+                    </div>
+                    <div style="font-weight: 700;">₹{{ item.subtotal }}</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div style="border-top: 2px solid #cbd5e1; padding-top: 1rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; color: #64748b;">
+                    <span>Subtotal</span>
+                    <span>₹{{ total }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; color: #64748b;">
+                    <span>Delivery Charges</span>
+                    <span style="color: #2ed573; font-weight: 600;">FREE</span>
+                </div>
+                <div
+                    style="display: flex; justify-content: space-between; margin-top: 1rem; font-size: 1.4rem; font-weight: 800; color: var(--accent-color);">
+                    <span>Total</span>
+                    <span>₹{{ total }}</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

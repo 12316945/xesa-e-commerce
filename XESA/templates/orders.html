@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<header class="page-header">
+    <h1>My Order History</h1>
+</header>
+
+<div class="orders-container">
+    {% if orders %}
+    <div class="orders-list">
+        {% for order in orders %}
+        <div class="order-card">
+            <div class="order-header">
+                <div>
+                    <span class="order-id" style="display: block; font-size: 0.8rem; opacity: 0.7;">ID: {{
+                        order.order_id }}</span>
+                    <span class="order-date">{{ order.timestamp }}</span>
+                </div>
+                <span class="order-total">Total: ₹{{ order.total }}</span>
+            </div>
+
+            <div
+                style="padding: 1rem 1.5rem; background: rgba(0,0,0,0.02); border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 0.9rem;">
+                <p><strong>Shipping To:</strong> {{ order.delivery.full_name }} | {{ order.delivery.mobile }}</p>
+                <p style="margin-top: 0.3rem;"><strong>Address:</strong> {{ order.delivery.address }} ({{
+                    order.delivery.pincode }})</p>
+            </div>
+
+            <div class="order-items">
+                {% for item in order['items'] %}
+                <div class="order-item">
+                    <img src="{{ item.image }}" alt="{{ item.name }}" width="50" height="50">
+                    <div class="item-info">
+                        <span class="item-name">{{ item.name }}</span>
+                        <span class="item-qty">Qty: {{ item.quantity }} × ₹{{ item.price }}</span>
+                    </div>
+                    <div style="margin-left: auto; font-weight: 600;">₹{{ item.subtotal }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-orders">
+        <p>You haven't placed any orders yet.</p>
+        <a href="/" class="shop-now">Start Shopping</a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .orders-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding-bottom: 4rem;
+    }
+
+    .order-card {
+        background: var(--card-bg);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        overflow: hidden;
+        transition: border-color 0.3s;
+    }
+
+    .order-card:hover {
+        border-color: var(--accent-color);
+    }
+
+    .order-header {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 1rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .order-date {
+        font-weight: 600;
+        color: var(--accent-color);
+    }
+
+    .order-total {
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    .order-items {
+        padding: 1.5rem;
+    }
+
+    .order-item {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .order-item:last-child {
+        border-bottom: none;
+    }
+
+    .order-item img {
+        border-radius: 8px;
+        object-fit: cover;
+    }
+
+    .item-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+    }
+
+    .item-name {
+        font-weight: 500;
+    }
+
+    .item-qty,
+    .item-price {
+        font-size: 0.9rem;
+        opacity: 0.7;
+    }
+
+    .empty-orders {
+        text-align: center;
+        padding: 4rem 0;
+    }
+
+    .shop-now {
+        display: inline-block;
+        margin-top: 1.5rem;
+        background: var(--accent-color);
+        color: #fff;
+        padding: 0.8rem 2rem;
+        border-radius: 30px;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}

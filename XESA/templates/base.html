@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>offx.cart | Premium Fashion</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="/" class="logo">offx<span>.cart</span></a>
+
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/cart" class="cart-link">Cart ({{ session.get('cart', {})|length }})</a></li>
+            {% if session.get('user') %}
+            <li><span class="user-greeting">Hi, {{ session['user']['username'] }}</span></li>
+            {% if session['user']['username'] == 'admin' %}
+            <li><a href="/admin" class="add-btn"
+                    style="padding: 0.4rem 1rem; border-radius: 20px; border: none; cursor: pointer; text-decoration: none; background: #4f46e5; color: white;">Dashboard</a>
+            </li>
+            {% endif %}
+            <li><a href="/logout" class="logout-btn"
+                    style="color: #ff4757; border: 1px solid #ff4757; padding: 0.4rem 1rem; border-radius: 20px;">Logout</a>
+            </li>
+            {% else %}
+            <li><a href="/signup" class="login-nav"
+                    style="border: 1px solid var(--accent-color); padding: 0.4rem 1.2rem; border-radius: 20px; color: var(--accent-color);">Signup</a>
+            </li>
+            <li><a href="/login">Login</a></li>
+            {% endif %}
+        </ul>
+
+        <div class="search-container">
+            <form action="/search" method="get" class="search-form" style="display: flex; gap: 0.5rem;">
+                <input type="text" name="q" placeholder="Search..." required
+                    style="background: rgba(0,0,0,0.05); border: 1px solid #ddd; padding: 0.5rem 1rem; border-radius: 20px; outline: none;">
+                <button type="submit" class="add-btn"
+                    style="padding: 0.5rem 1rem; border-radius: 20px; border: none; cursor: pointer;">Search</button>
+            </form>
+            {% if session.get('recent_searches') %}
+            <div class="recent-searches">
+                <span class="recent-label">Recent:</span>
+                {% for term in session['recent_searches'] %}
+                <a href="{{ url_for('search', q=term) }}" class="search-tag">{{ term }}</a>
+                {% endfor %}
+                <a href="/clear_history" class="clear-history">Clear</a>
+            </div>
+            {% endif %}
+        </div>
+    </nav>
+
+    {% block hero %}{% endblock %}
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2026 offx.cart Premium Fashion. All rights reserved.</p>
+    </footer>
+    <script>
+        // Use event delegation for cart updates
+        document.addEventListener('click', async (e) => {
+            const btn = e.target.closest('.cart-update');
+            if (!btn) return;
+
+            const productId = btn.dataset.id;
+            const action = btn.dataset.action;
+
+            try {
+                const response = await fetch(`/api/update_cart/${action}/${productId}`);
+                const data = await response.json();
+
+                // Update cart count in nav
+                const cartLink = document.querySelector('.cart-link');
+                if (cartLink) {
+                    cartLink.innerHTML = `Cart (${data.cart_count})`;
+                }
+
+                // Locate product container
+                const productCard = btn.closest('.product-card');
+                if (productCard) {
+                    const actionsDiv = productCard.querySelector('.product-actions');
+
+                    if (data.qty > 0) {
+                        actionsDiv.innerHTML = `
+                            <div class="qty-control" style="flex: 1;">
+                                <button class="qty-btn cart-update" data-id="${productId}" data-action="remove">-</button>
+                                <span class="qty-val">${data.qty}</span>
+                                <button class="qty-btn cart-update" data-id="${productId}" data-action="add">+</button>
+                            </div>
+                            <a href="/buy/${productId}" class="buy-btn">Buy</a>
+                        `;
+                    } else {
+                        actionsDiv.innerHTML = `
+                            <button class="add-btn cart-update" data-id="${productId}" data-action="add">Add to Cart</button>
+                            <a href="/buy/${productId}" class="buy-btn">Buy</a>
+                        `;
+                    }
+                } else if (window.location.pathname === '/cart') {
+                    location.reload();
+                }
+            } catch (err) {
+                console.error("Cart update failed:", err);
+            }
+        });
+    </script>
+</body>
+
+</html>

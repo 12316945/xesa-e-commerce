@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 60vh; padding: 2rem;">
+    <div
+        style="background: var(--card-bg); padding: 3rem; border-radius: 20px; width: 100%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.05);">
+        <h2
+            style="font-size: 2rem; font-weight: 800; margin-bottom: 2rem; text-align: center; color: var(--accent-color);">
+            Sign Up</h2>
+
+        {% if error %}
+        <div
+            style="background: #fee2e2; color: #ef4444; padding: 1rem; border-radius: 10px; margin-bottom: 1.5rem; text-align: center; font-size: 0.9rem;">
+            {{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            <div style="margin-bottom: 1.2rem;">
+                <label
+                    style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem;">Username</label>
+                <input type="text" name="username" required placeholder="User identifier"
+                    style="width: 100%; padding: 0.7rem 1rem; border: 1px solid #ddd; border-radius: 10px; outline: none; box-sizing: border-box;">
+            </div>
+            <div style="margin-bottom: 1.2rem;">
+                <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem;">Email
+                    Address</label>
+                <input type="email" name="email" required placeholder="name@example.com"
+                    style="width: 100%; padding: 0.7rem 1rem; border: 1px solid #ddd; border-radius: 10px; outline: none; box-sizing: border-box;">
+            </div>
+            <div style="margin-bottom: 1.2rem;">
+                <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem;">Mobile
+                    Number</label>
+                <input type="tel" name="mobile" required placeholder="+91 XXXXX XXXXX"
+                    style="width: 100%; padding: 0.7rem 1rem; border: 1px solid #ddd; border-radius: 10px; outline: none; box-sizing: border-box;">
+            </div>
+            <div style="margin-bottom: 1.5rem;">
+                <label
+                    style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem;">Password</label>
+                <input type="password" name="password" required
+                    style="width: 100%; padding: 0.7rem 1rem; border: 1px solid #ddd; border-radius: 10px; outline: none; box-sizing: border-box;">
+            </div>
+
+            <!-- CAPTCHA Section -->
+            <div
+                style="margin-bottom: 1.5rem; background: #f8fafc; padding: 1rem; border-radius: 12px; border: 1px dashed #e2e8f0;">
+                <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+                    <div
+                        style="border-radius: 8px; overflow: hidden; background: white; border: 1px solid #e2e8f0; display: flex; justify-content: center; padding: 5px;">
+                        {{ captcha.html() | safe }}
+                    </div>
+                    <input type="text" name="captcha" required placeholder="Security Verification"
+                        style="width: 100%; padding: 0.7rem 1rem; border: 1px solid #ddd; border-radius: 10px; outline: none; box-sizing: border-box; font-size: 0.85rem;">
+                </div>
+            </div>
+
+            <button type="submit" class="add-btn"
+                style="width: 100%; padding: 1rem; border: none; font-size: 1rem; font-weight: 700; background: var(--accent-color); color: white; border-radius: 10px; cursor: pointer;">Register
+                & Shop Now</button>
+        </form>
+
+        <p style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
+            Already have an account? <a href="/login" style="color: var(--accent-color); font-weight: 600;">Log in</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

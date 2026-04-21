@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block hero %}
+<section class="hero">
+    <div class="hero-content">
+        <h1>{{ category }}</h1>
+        <p>Discover our exclusive premium collection of modern fashion essentials. Curated for the bold, designed for
+            the refined.</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+
+<div class="product-grid">
+    {% for product in products %}
+    <div class="product-card">
+        <div class="product-image">
+            <img src="{{ product.image }}" alt="{{ product.name }}">
+        </div>
+        <div class="product-info">
+            <h3>{{ product.name }}</h3>
+            <p class="price">₹{{ product.price }}</p>
+            <div class="product-actions">
+                {% set cart = session.get('cart', {}) %}
+                {% set qty = cart.get(product.id|string, 0) %}
+
+                {% if qty > 0 %}
+                <div class="qty-control" style="flex: 1;">
+                    <button class="qty-btn cart-update" data-id="{{ product.id }}" data-action="remove">-</button>
+                    <span class="qty-val">{{ qty }}</span>
+                    <button class="qty-btn cart-update" data-id="{{ product.id }}" data-action="add">+</button>
+                </div>
+                {% else %}
+                <button class="add-btn cart-update" data-id="{{ product.id }}" data-action="add">Add to Cart</button>
+                {% endif %}
+                <a href="{{ url_for('buy_now', product_id=product.id) }}" class="buy-btn">Buy</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p>No products found in this category.</p>
+    {% endfor %}
+</div>
+{% endblock %}

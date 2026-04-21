@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="success-container">
+    <div class="success-icon">✔️</div>
+    <h1>Order Placed Successfully!</h1>
+    <p style="font-size: 1.1rem; color: #64748b;">Order ID: <strong>{{ order.order_id }}</strong></p>
+    <p>Thank you for shopping with **offx.cart**. Your order is being processed.</p>
+
+    <div
+        style="margin: 2rem 0; padding: 1.5rem; background: #f8fafc; border-radius: 15px; border: 1px solid #e2e8f0; text-align: left;">
+        <h3 style="margin-bottom: 1rem; font-size: 1.1rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.5rem;">
+            Estimated Delivery</h3>
+        <p style="font-weight: 700; color: #2ed573;">In 3-5 Working Days</p>
+
+        <h3 style="margin: 1.5rem 0 0.5rem; font-size: 1rem; color: #64748b;">Shipping To:</h3>
+        <p><strong>{{ order.delivery.full_name }}</strong></p>
+        <p>{{ order.delivery.address }}</p>
+        <p>Pincode: {{ order.delivery.pincode }}</p>
+        <p>Mobile: {{ order.delivery.mobile }}</p>
+    </div>
+
+    <div class="success-actions">
+        <a href="/" class="shop-now">Back to Home</a>
+        <a href="/orders" class="orders-btn">View My Orders</a>
+    </div>
+</div>
+
+<style>
+    .success-container {
+        text-align: center;
+        padding: 5rem 2rem;
+        max-width: 600px;
+        margin: auto;
+    }
+
+    .success-icon {
+        font-size: 5rem;
+        color: #2ed573;
+        margin-bottom: 1rem;
+    }
+
+    .success-actions {
+        display: flex;
+        gap: 1.5rem;
+        justify-content: center;
+        margin-top: 2.5rem;
+    }
+
+    .shop-now,
+    .orders-btn {
+        display: inline-block;
+        padding: 1rem 2rem;
+        border-radius: 30px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+    .shop-now {
+        background: #f1c40f;
+        color: #010101;
+    }
+
+    .orders-btn {
+        background: transparent;
+        border: 1px solid var(--accent-color);
+        color: var(--accent-color);
+    }
+
+    .shop-now:hover,
+    .orders-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<header class="page-header">
+    <h1>Your Shopping Cart</h1>
+</header>
+
+<div class="cart-container">
+    {% if items %}
+    <div class="cart-items">
+        {% for item in items %}
+        <div class="cart-item">
+            <div class="item-img">
+                <img src="{{ item.image }}" alt="{{ item.name }}" width="100">
+            </div>
+            <div class="item-details">
+                <h3>{{ item.name }}</h3>
+                <p>₹{{ item.price }}</p>
+            </div>
+            <div class="item-qty">
+                <div class="qty-control">
+                    <a href="{{ url_for('remove_from_cart', product_id=item.id) }}" class="qty-btn">-</a>
+                    <span class="qty-val">{{ item.quantity }}</span>
+                    <a href="{{ url_for('add_to_cart', product_id=item.id) }}" class="qty-btn">+</a>
+                </div>
+            </div>
+            <div class="item-total">
+                <p>₹{{ item.subtotal }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="cart-summary">
+        <h2>Total: ₹{{ total }}</h2>
+        <div class="cart-actions">
+            <a href="/clear_cart" class="clear-btn">Clear Cart</a>
+            <a href="/checkout" class="checkout-btn">Proceed to Checkout</a>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-cart">
+        <p>Your cart is empty.</p>
+        <a href="/" class="shop-now">Continue Shopping</a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .cart-container {
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+    }
+
+    .cart-item {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .item-img img {
+        border-radius: 8px;
+    }
+
+    .cart-summary {
+        margin-top: 2rem;
+        text-align: right;
+    }
+
+    .cart-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .clear-btn,
+    .checkout-btn,
+    .shop-now {
+        padding: 0.8rem 1.5rem;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+    .clear-btn {
+        background: transparent;
+        border: 1px solid #ff4757;
+        color: #ff4757;
+    }
+
+    .checkout-btn,
+    .shop-now {
+        background: #f1c40f;
+        color: #000;
+    }
+
+    .clear-btn:hover {
+        background: #ff4757;
+        color: #fff;
+    }
+
+    .checkout-btn:hover,
+    .shop-now:hover {
+        transform: scale(1.05);
+    }
+
+    .empty-cart {
+        text-align: center;
+        padding: 3rem;
+    }
+</style>
+{% endblock %}
